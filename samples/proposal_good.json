@@ -1,0 +1,18 @@
+{
+  "title": "Smart Attendance Analytics with Edge Face Recognition",
+  "student_name": "Asha Rao",
+  "student_email": "asha@example.edu",
+  "student_id": "CS21B042",
+  "department": "Computer Science",
+  "mentor_email": "mentor@example.edu",
+  "budget_total": 18000,
+  "duration_weeks": 14,
+  "tech_stack": ["Python", "PyTorch", "OpenCV", "Raspberry Pi 4", "FastAPI", "PostgreSQL"],
+  "budget_breakdown": [
+    {"item": "Camera modules x4", "cost": 6000},
+    {"item": "Raspberry Pi accessories", "cost": 3000},
+    {"item": "Report printing", "cost": 1000},
+    {"item": "Enclosures and cabling", "cost": 8000}
+  ],
+  "content": "Problem statement: Manual attendance in large classrooms wastes about ten minutes per lecture and is easy to falsify. Existing biometric systems are expensive and send student images to the cloud.\n\nObjectives: (1) Recognise enrolled students with at least 92 percent accuracy on a 60-student test set. (2) Process a classroom frame in under 2 seconds on a Raspberry Pi 4. (3) Keep all face data on the local device and delete raw images after embedding.\n\nMethodology and proposed solution: A Raspberry Pi 4 with a camera captures frames, a lightweight face detector and a quantised embedding model run on-device, and matched identities are posted to a FastAPI service backed by PostgreSQL. A dashboard shows attendance trends.\n\nTimeline and milestones: Weeks 1-2 literature and data collection; weeks 3-6 model selection and on-device optimisation; weeks 7-10 backend and dashboard; weeks 11-12 pilot in one classroom; weeks 13-14 evaluation and final report.\n\nBudget: Camera modules, accessories, enclosures and printing, totalling INR 18,000. All software is open source and models run locally.\n\nDeliverables and expected outcomes: Working prototype, source code in the department repository, final report, and a live demonstration with measured accuracy and latency."
+}

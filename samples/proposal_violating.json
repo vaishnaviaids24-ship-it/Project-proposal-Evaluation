@@ -1,0 +1,17 @@
+{
+  "title": "Cloud-Hosted GPT Tutor Platform",
+  "student_name": "Ravi Kumar",
+  "student_email": "ravi@example.edu",
+  "student_id": "CS21B108",
+  "department": "Computer Science",
+  "mentor_email": "mentor@example.edu",
+  "budget_total": 90000,
+  "duration_weeks": 24,
+  "tech_stack": ["OpenAI API", "AWS EC2 GPU", "React", "Kubernetes"],
+  "budget_breakdown": [
+    {"item": "OpenAI API credits", "cost": 40000},
+    {"item": "AWS GPU instances", "cost": 35000},
+    {"item": "Paid MATLAB-like licence", "cost": 15000}
+  ],
+  "content": "Problem statement: Students need a tutor chatbot.\n\nMethodology: Use paid cloud GPT APIs and GPU servers on AWS with Kubernetes.\n\nTimeline: 24 weeks of development.\n\nBudget: INR 90,000 for APIs, cloud and licences.\n\nDeliverables: A hosted web app."
+}

@@ -1,0 +1,108 @@
+{
+  "name": "Proposal Evaluation Automation",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "proposal-submit", "responseMode": "onReceived", "options": {} },
+      "name": "Proposal Submission Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "proposal-submit-0001"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.BACKEND_URL }}/proposals?wait=true",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "X-API-Key", "value": "={{ $env.API_KEY }}" } ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": { "timeout": 900000 }
+      },
+      "name": "Run Evaluation (FastAPI + LangGraph)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $json;\nconst base = $env.N8N_PUBLIC_URL;\nconst id = r.proposal_id;\nconst rec = r.final_recommendation || {};\nconst p = r.proposal_content || {};\nconst to = (r.student_details && r.student_details.mentor_email) || $env.DEFAULT_MENTOR_EMAIL;\nconst link = (d) => `${base}/webhook/mentor-decision?proposal_id=${id}&decision=${d}&mentor=${encodeURIComponent(to)}`;\nconst reasons = (r.escalation_reasons || []).map(x => `<li>${x}</li>`).join('');\nconst blocking = (rec.blocking_constraints || []).map(x => `<li>${x}</li>`).join('');\nconst html = `<h3>Proposal ${id}: ${p.title}</h3>\n<p>Student: ${(r.student_details||{}).name}<br>Score: <b>${rec.weighted_score}/100</b><br>Recommendation: <b>${rec.decision}</b></p>\n<p>${rec.rationale || ''}</p>\n${blocking ? '<p><b>Mandatory constraint violations:</b></p><ul>' + blocking + '</ul>' : ''}\n${reasons ? '<p><b>Needs your attention:</b></p><ul>' + reasons + '</ul>' : ''}\n<p>Full report: ${$env.BACKEND_URL}/proposals/${id}/report</p>\n<p><a href=\"${link('approved')}\">Approve</a> | <a href=\"${link('changes_requested')}\">Request changes</a> | <a href=\"${link('rejected')}\">Reject</a></p>`;\nreturn [{ json: { to, subject: `Proposal review needed: ${p.title} (${rec.decision})`, html } }];"
+      },
+      "name": "Build Mentor Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [520, 0]
+    },
+    {
+      "parameters": {
+        "fromEmail": "proposals@example.edu",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "name": "Email Mentor",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [780, 0],
+      "credentials": { "smtp": { "id": "REPLACE_ME", "name": "SMTP account" } }
+    },
+    {
+      "parameters": { "httpMethod": "GET", "path": "mentor-decision", "responseMode": "onReceived", "options": {} },
+      "name": "Mentor Decision Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 280],
+      "webhookId": "mentor-decision-0001"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.BACKEND_URL }}/proposals/{{ $json.query.proposal_id }}/approval",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "X-API-Key", "value": "={{ $env.API_KEY }}" } ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ decision: $json.query.decision, mentor: $json.query.mentor, comments: 'Decision recorded via email link' }) }}",
+        "options": { "response": { "response": { "neverError": true } } }
+      },
+      "name": "Record Mentor Decision",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 280]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $json;\nif (r.detail || !r.proposal_id) { return []; } // backend refused (e.g. blocking constraints need an override): do not notify student\nconst s = r.student_details || {};\nconst st = r.human_approval_status;\nconst title = (r.proposal_content || {}).title;\nconst msg = { approved: 'has been APPROVED', rejected: 'was not approved', changes_requested: 'needs changes before approval' }[st];\nconst fb = (r.mentor_feedback || {}).comments || '';\nreturn [{ json: { to: s.email, subject: `Your proposal \"${title}\" ${msg}`, html: `<p>Hi ${s.name},</p><p>Your project proposal <b>${title}</b> ${msg}.</p><p>${fb}</p>` } }];"
+      },
+      "name": "Build Student Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [520, 280]
+    },
+    {
+      "parameters": {
+        "fromEmail": "proposals@example.edu",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "name": "Email Student",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [780, 280],
+      "credentials": { "smtp": { "id": "REPLACE_ME", "name": "SMTP account" } }
+    }
+  ],
+  "connections": {
+    "Proposal Submission Webhook": { "main": [[{ "node": "Run Evaluation (FastAPI + LangGraph)", "type": "main", "index": 0 }]] },
+    "Run Evaluation (FastAPI + LangGraph)": { "main": [[{ "node": "Build Mentor Email", "type": "main", "index": 0 }]] },
+    "Build Mentor Email": { "main": [[{ "node": "Email Mentor", "type": "main", "index": 0 }]] },
+    "Mentor Decision Webhook": { "main": [[{ "node": "Record Mentor Decision", "type": "main", "index": 0 }]] },
+    "Record Mentor Decision": { "main": [[{ "node": "Build Student Email", "type": "main", "index": 0 }]] },
+    "Build Student Email": { "main": [[{ "node": "Email Student", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,49 @@
+services:
+  ollama:
+    image: ollama/ollama
+    ports: ["11434:11434"]
+    volumes: ["ollama:/root/.ollama"]
+
+  a2a-technical-reviewer:
+    build: .
+    command: uvicorn a2a_server.server:app --host 0.0.0.0 --port 9001
+    env_file: .env
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      A2A_PUBLIC_URL: http://a2a-technical-reviewer:9001
+    ports: ["9001:9001"]
+    depends_on: [ollama]
+
+  backend:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    env_file: .env
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      A2A_TECH_REVIEWER_URL: http://a2a-technical-reviewer:9001
+    ports: ["8000:8000"]
+    volumes: ["./data:/srv/data"]
+    depends_on: [a2a-technical-reviewer]
+
+  ui:
+    build: .
+    command: streamlit run ui/streamlit_app.py --server.port 8501 --server.address 0.0.0.0
+    environment:
+      BACKEND_URL: http://backend:8000
+    ports: ["8501:8501"]
+    depends_on: [backend]
+
+  n8n:
+    image: n8nio/n8n
+    ports: ["5678:5678"]
+    environment:
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      BACKEND_URL: http://backend:8000
+      N8N_PUBLIC_URL: http://localhost:5678
+      DEFAULT_MENTOR_EMAIL: mentor@example.edu
+      API_KEY: ${API_KEY:-}
+    volumes: ["n8n:/home/node/.n8n"]
+
+volumes:
+  ollama:
+  n8n:

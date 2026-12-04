@@ -1,0 +1,41 @@
+{
+  "scale_max": 10,
+  "currency": "INR",
+  "thresholds": { "approve": 75, "revise": 55 },
+  "criteria": [
+    { "id": "problem_objectives", "name": "Problem statement and objectives", "weight": 15, "owner": "analyst",
+      "query": "requirements and quality criteria for a clear problem statement and measurable objectives" },
+    { "id": "innovation", "name": "Innovation and originality", "weight": 15, "owner": "analyst",
+      "query": "criteria for innovation, originality and practical usefulness of a project" },
+    { "id": "technical_feasibility", "name": "Technical feasibility", "weight": 20, "owner": "technical",
+      "query": "technical feasibility criteria, suitable technology stack and implementation risk" },
+    { "id": "resource_availability", "name": "Resource availability", "weight": 15, "owner": "technical",
+      "query": "available hardware, software, labs and infrastructure for student projects" },
+    { "id": "budget_feasibility", "name": "Budget feasibility", "weight": 15, "owner": "budget",
+      "query": "budget limits, eligible expenses and cost policy for student projects" },
+    { "id": "timeline", "name": "Timeline and milestones", "weight": 10, "owner": "technical",
+      "query": "project duration limits, milestones and timeline expectations" },
+    { "id": "outcomes_deliverables", "name": "Expected outcomes and deliverables", "weight": 10, "owner": "analyst",
+      "query": "required deliverables and expected outcomes for a project submission" }
+  ],
+  "extra_topics": [
+    { "id": "submission_guidelines", "name": "Submission requirements and departmental guidelines", "owner": "analyst",
+      "query": "mandatory proposal sections, submission requirements and departmental guidelines" },
+    { "id": "budget_policy", "name": "Budget policy and approval rules", "owner": "budget",
+      "query": "budget cap, cloud and API spending limits, approval rules for extra funds" },
+    { "id": "resources_for_budget", "name": "Departmental resources that avoid new spending", "owner": "budget",
+      "query": "hardware and software already provided by the department, free tools, open-source preference" }
+  ],
+  "hard_constraints": {
+    "max_budget": 50000,
+    "max_duration_weeks": 16,
+    "required_sections": {
+      "problem statement": ["problem"],
+      "objectives": ["objective"],
+      "methodology": ["methodology", "approach", "proposed solution", "solution"],
+      "timeline": ["timeline", "schedule", "milestone"],
+      "budget": ["budget", "cost"],
+      "deliverables": ["deliverable", "outcome"]
+    }
+  }
+}
